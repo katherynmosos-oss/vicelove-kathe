@@ -90,6 +90,7 @@ body{background:radial-gradient(circle at top right,#2b1055,#090514 70%);color:#
   <p id="ovDesc" style="max-width:320px;margin-bottom:16px;"></p>
   <div id="ovRew" style="font-family:'Anton';font-size:2rem;color:var(--green);margin-bottom:24px;">+$200</div>
   <button class="btn cyan" style="padding:14px 32px;font-size:1.1rem;" onclick="document.getElementById('overlay').style.display='none'">ACEPTAR</button>
+</div>
 <script>
 const baseM=[
   {id:1,tag:"ENCARGO DE CRISTHIAN",title:"OPERACIÓN CARIÑO EXPRESS",desc:"Enviar una foto linda o un audio bonito en medio del día.",reward:150,custom:false},
@@ -102,40 +103,67 @@ const premios=[
   {id:103,tag:"CAPRICHO",title:"VALE POR UN DULCE O CAFÉ",desc:"Cristhian te lleva tu bebida o postre favorito donde estés.",cost:200},
   {id:104,tag:"EVENTO ESPECIAL",title:"CITA ROMÁNTICA SORPRESA",desc:"Salida o plan especial organizado 100% por Cristhian.",cost:800}
 ];
+
 let cash=parseInt(localStorage.getItem('vc_kathe_cash'))||500;
 let missions=JSON.parse(localStorage.getItem('vc_kathe_mis'))||baseM;
 
-function checkUrl(){
-  const p=new URLSearchParams(window.location.search);
-  const t=p.get('t'),d=p.get('d'),r=parseInt(p.get('r'));
-  if(t&&d&&r){
-    const q={id:Date.now(),tag:"🔵 MISIÓN DE CRISTHIAN",title:t.toUpperCase(),desc:d,reward:r,custom:true};
-    missions.unshift(q);save();
-    window.history.replaceState({},document.title,window.location.pathname);
-    showOv("📲 NUEVA MISIÓN DE CRISTHIAN",q.title,q.desc,"RECOMPENSA: +$"+q.reward);
-  }
+function save(){
+  localStorage.setItem('vc_kathe_cash',cash);
+  localStorage.setItem('vc_kathe_mis',JSON.stringify(missions));
+  render();
 }
-function save(){localStorage.setItem('vc_kathe_cash',cash);localStorage.setItem('vc_kathe_mis',JSON.stringify(missions));render();}
+
 function render(){
   document.getElementById('cashDisplay').innerText="$"+cash;
-  document.getElementById('misiones').innerHTML=missions.map(m=>`<div class="card ${m.custom?'newq':''}"><div class="badge ${m.custom?'him':''}">${m.tag}</div><div class="mtitle">${m.title}</div><div class="mdesc">${m.desc}</div><div class="mfoot"><div class="rtag">+$${m.reward}</div><button class="btn" onclick="done(${m.id})">COMPLETAR</button></div></div>`).join('');
-  document.getElementById('tienda').innerHTML=premios.map(p=>`<div class="card" style="border-left-color:var(--cyan);"><div class="badge him">${p.tag}</div><div class="mtitle">${p.title}</div><div class="mdesc">${p.desc}</div><div class="mfoot"><div class="rtag" style="color:var(--yellow);">$${p.cost}</div><button class="btn cyan" ${cash<p.cost?'disabled':''} onclick="buy(${p.id})">CANJEAR</button></div></div>`).join('');
+  document.getElementById('misiones').innerHTML=missions.map(m=>`
+    <div class="card ${m.custom?'newq':''}">
+      <div class="badge ${m.custom?'him':''}">${m.tag}</div>
+      <div class="mtitle">${m.title}</div>
+      <div class="mdesc">${m.desc}</div>
+      <div class="mfoot">
+        <div class="rtag">+$${m.reward}</div>
+        <button class="btn" onclick="done(${m.id})">COMPLETAR</button>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('tienda').innerHTML=premios.map(p=>`
+    <div class="card" style="border-left-color:var(--cyan);">
+      <div class="badge him">${p.tag}</div>
+      <div class="mtitle">${p.title}</div>
+      <div class="mdesc">${p.desc}</div>
+      <div class="mfoot">
+        <div class="rtag" style="color:var(--yellow);">$${p.cost}</div>
+        <button class="btn cyan" ${cash<p.cost?'disabled':''} onclick="buy(${p.id})">CANJEAR</button>
+      </div>
+    </div>`).join('');
 }
+
 function done(id){
   const i=missions.findIndex(m=>m.id===id);
-  if(i>-1){const m=missions[i];cash+=m.reward;if(m.custom)missions.splice(i,1);save();showOv("MISIÓN SUPERADA",m.title,"¡Excelente trabajo, Kathe! Encargo de Cristhian completado.","+$"+m.reward);}
+  if(i>-1){
+    const m=missions[i];
+    cash+=m.reward;
+    if(m.custom)missions.splice(i,1);
+    save();
+    showOv("MISIÓN SUPERADA",m.title,"¡Excelente trabajo, Kathe! Encargo de Cristhian completado.","+$"+m.reward);
+  }
 }
+
 function buy(id){
   const p=premios.find(x=>x.id===id);
   if(cash>=p.cost){
-    cash-=p.cost;save();
+    cash-=p.cost;
+    save();
     const txt=`🌴 *VICE LOVE APP* 🌴\n¡Hola Cristhian! Soy Kathe y acabo de canjear:\n💎 *${p.title}*\n💰 Costo: $${p.cost}`;
-    if(navigator.clipboard){navigator.clipboard.writeText(txt);}
-    showOv("PREMIO CANJEADO",p.title,"Comprobante copiado. ¡Pégalo en el WhatsApp de Cristhian para reclamarlo!","-$"+p.cost);
+    if(navigator.clipboard)navigator.clipboard.writeText(txt);
+    showOv("PREMIO CANJEADO",p.title,"Comprobante copiado. ¡Pégalo en el WhatsApp de Cristhian!","-$"+p.cost);
   }
 }
+
 function sendMission(){
-  const t=document.getElementById('newTitle').value.trim(),d=document.getElementById('newDesc').value.trim(),r=document.getElementById('newReward').value.trim();
+  const t=document.getElementById('newTitle').value.trim();
+  const d=document.getElementById('newDesc').value.trim();
+  const r=document.getElementById('newReward').value.trim();
   if(!t||!d||!r){alert("Llena los 3 campos de la misión.");return;}
   const url=`${window.location.origin}${window.location.pathname}?t=${encodeURIComponent(t)}&d=${encodeURIComponent(d)}&r=${encodeURIComponent(r)}`;
   const msg=`🌴 *NUEVA MISIÓN DE CRISTHIAN* 🌴\n\n🎯 *${t.toUpperCase()}*\n📋 ${d}\n💵 Recompensa: *$${r}*\n\n👇 *Kathe, toca el enlace para aceptarla:*\n${url}`;
@@ -143,17 +171,39 @@ function sendMission(){
   box.style.display='block';
   box.value=msg;
   box.select();
-  if(navigator.clipboard){navigator.clipboard.writeText(msg);}
+  if(navigator.clipboard)navigator.clipboard.writeText(msg);
   alert("✅ ¡Misión copiada! Ahora ve al WhatsApp de Kathe y dale a PEGAR.");
 }
-function showOv(tag,title,desc,rew){document.getElementById('ovTag').innerText=tag;document.getElementById('ovTitle').innerText=title;document.getElementById('ovDesc').innerText=desc;document.getElementById('ovRew').innerText=rew;document.getElementById('overlay').style.display='flex';}
+
+function showOv(tag,title,desc,rew){
+  document.getElementById('ovTag').innerText=tag;
+  document.getElementById('ovTitle').innerText=title;
+  document.getElementById('ovDesc').innerText=desc;
+  document.getElementById('ovRew').innerText=rew;
+  document.getElementById('overlay').style.display='flex';
+}
+
 function goTab(id,bId){
   document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
   document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   document.getElementById(bId).classList.add('active');
 }
-checkUrl();render();
+
+function checkUrl(){
+  const p=new URLSearchParams(window.location.search);
+  const t=p.get('t'),d=p.get('d'),r=parseInt(p.get('r'));
+  if(t&&d&&r){
+    const q={id:Date.now(),tag:"🔵 MISIÓN DE CRISTHIAN",title:t.toUpperCase(),desc:d,reward:r,custom:true};
+    missions.unshift(q);
+    save();
+    window.history.replaceState({},document.title,window.location.pathname);
+    showOv("📲 NUEVA MISIÓN DE CRISTHIAN",q.title,q.desc,"RECOMPENSA: +$"+q.reward);
+  }
+}
+
+checkUrl();
+render();
 </script>
 </body>
 </html>
