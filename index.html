@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>VICE LOVE // Kathe & Cristhian</title>
+<link href="https://googleapis.com" rel="stylesheet">
+<style>
+:root{--bg:#090514;--card:rgba(24,14,48,0.9);--pink:#ff2a85;--cyan:#00f0ff;--orange:#ff8a00;--yellow:#ffe600;--green:#2ecc71;}
+*{box-sizing:border-box;}
+body{background:radial-gradient(circle at top right,#2b1055,#090514 70%);color:#fff;font-family:'Montserrat',sans-serif;margin:0;padding:16px;padding-bottom:90px;min-height:100vh;display:flex;flex-direction:column;align-items:center;}
+.hud{width:100%;max-width:440px;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,rgba(255,42,133,0.25),rgba(0,240,255,0.15));border:1px solid rgba(255,42,133,0.5);border-radius:16px;padding:14px 18px;margin-bottom:16px;}
+.player{display:flex;align-items:center;gap:10px;}
+.avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--orange));display:flex;align-items:center;justify-content:center;font-size:1.4rem;border:2px solid var(--cyan);}
+.pname{font-family:'Anton',sans-serif;font-size:1.3rem;letter-spacing:1px;background:linear-gradient(to right,#fff,var(--pink));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.stars{color:var(--yellow);font-size:0.75rem;letter-spacing:2px;}
+.cash{font-family:'Anton',sans-serif;font-size:1.9rem;color:var(--green);line-height:1;text-align:right;}
+.clabel{font-size:0.65rem;text-transform:uppercase;color:var(--cyan);letter-spacing:1.5px;text-align:right;}
+.banner{width:100%;max-width:440px;background:linear-gradient(135deg,#00f0ff 0%,#ff2a85 100%);border-radius:16px;padding:16px 20px;margin-bottom:16px;}
+.banner h2{font-family:'Anton',sans-serif;margin:0;font-size:1.5rem;letter-spacing:1px;text-shadow:1px 1px 4px rgba(0,0,0,0.5);}
+.banner p{margin:4px 0 0;font-size:0.8rem;font-weight:600;}
+.tabs{display:flex;width:100%;max-width:440px;gap:8px;margin-bottom:16px;}
+.tbtn{flex:1;background:var(--card);border:1px solid rgba(0,240,255,0.3);color:#aaa;padding:12px 6px;border-radius:12px;font-family:'Anton',sans-serif;font-size:0.9rem;letter-spacing:1px;cursor:pointer;}
+.tbtn.active{background:linear-gradient(135deg,var(--pink),#b5179e);color:#fff;border-color:var(--cyan);}
+.sec{width:100%;max-width:440px;display:none;}
+.sec.active{display:block;}
+.card{background:var(--card);border-left:5px solid var(--pink);border-radius:14px;padding:16px;margin-bottom:14px;}
+.card.newq{border-left-color:var(--yellow);box-shadow:0 0 18px rgba(255,230,0,0.25);}
+.badge{display:inline-block;background:rgba(255,42,133,0.2);color:#ff7eb3;font-size:0.65rem;font-weight:800;padding:3px 8px;border-radius:6px;margin-bottom:6px;}
+.badge.him{background:rgba(0,240,255,0.18);color:var(--cyan);}
+.mtitle{font-family:'Anton',sans-serif;font-size:1.2rem;margin:0 0 4px;}
+.mdesc{font-size:0.82rem;color:#cbd5e1;margin:0 0 12px;}
+.mfoot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid rgba(255,255,255,0.1);padding-top:10px;}
+.rtag{font-family:'Anton',sans-serif;color:var(--green);font-size:1.1rem;}
+.btn{background:linear-gradient(90deg,var(--pink),var(--orange));color:#fff;border:none;padding:10px 16px;border-radius:8px;font-family:'Anton',sans-serif;font-size:0.9rem;letter-spacing:1px;cursor:pointer;}
+.btn.cyan{background:linear-gradient(90deg,var(--cyan),#0077ff);color:#050510;}
+.btn:disabled{background:#2a2438;color:#665c7a;}
+.box{background:var(--card);border:1px solid var(--cyan);border-radius:16px;padding:18px;margin-bottom:16px;}
+.inp{width:100%;background:rgba(0,0,0,0.5);border:1px solid rgba(255,42,133,0.5);color:#fff;padding:12px;border-radius:10px;margin-bottom:12px;font-family:'Montserrat',sans-serif;font-size:0.9rem;}
+.overlay{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(5,2,12,0.94);z-index:999;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:24px;}
+.bigtxt{font-family:'Anton',sans-serif;font-size:2.3rem;margin:10px 0;background:linear-gradient(to bottom,var(--yellow),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="player">
+    <div class="avatar">👑</div>
+    <div>
+      <div class="pname">KATHE // VIP</div>
+      <div class="stars">★ ★ ★ ★ ★ NIVEL NOVIA</div>
+    </div>
+  </div>
+  <div>
+    <div class="cash" id="cashDisplay">$500</div>
+    <div class="clabel">Fondos Vice</div>
+  </div>
+</div>
+
+<div class="banner">
+  <h2>KATHE & CRISTHIAN // VICE LOVE</h2>
+  <p>Completa misiones secundarias de Cristhian. Cobra recompensas.</p>
+</div>
+
+<div class="tabs">
+  <button class="tbtn active" id="tabM" onclick="goTab('misiones','tabM')">📍 Misiones</button>
+  <button class="tbtn" id="tabT" onclick="goTab('tienda','tabT')">💎 Premios</button>
+  <button class="tbtn" id="tabC" onclick="goTab('crear','tabC')">📲 Enviar Misión</button>
+</div>
+
+<div id="misiones" class="sec active"></div>
+<div id="tienda" class="sec"></div>
+
+<div id="crear" class="sec">
+  <div class="box">
+    <div class="badge him">PANEL DE CONTACTO // CRISTHIAN</div>
+    <h3 class="mtitle" style="margin-bottom:8px;">ENVIAR MISIÓN A KATHE</h3>
+    <p class="mdesc">Cristhian: llena los datos y dale al botón. Se copiará el mensaje con el enlace mágico para que lo pegues en el WhatsApp de Kathe:</p>
+    <input type="text" id="newTitle" class="inp" placeholder="Título (Ej: Operación Consentir)">
+    <input type="text" id="newDesc" class="inp" placeholder="Descripción (Ej: Dar un abrazo largo y elegir película)">
+    <input type="number" id="newReward" class="inp" placeholder="Recompensa en $ (Ej: 250)">
+    <button class="btn cyan" style="width:100%;padding:14px;" onclick="sendMission()">📋 COPIAR MISIÓN PARA WHATSAPP</button>
+    <textarea id="copyBox" class="inp" rows="5" style="display:none;margin-top:12px;font-size:0.8rem;" readonly></textarea>
+  </div>
+</div>
+
+<div id="overlay" class="overlay">
+  <div style="color:var(--pink);font-weight:800;letter-spacing:2px;" id="ovTag">NUEVA MISIÓN</div>
+  <div class="bigtxt" id="ovTitle">TÍTULO</div>
+  <p id="ovDesc" style="max-width:320px;margin-bottom:16px;"></p>
+  <div id="ovRew" style="font-family:'Anton';font-size:2rem;color:var(--green);margin-bottom:24px;">+$200</div>
+  <button class="btn cyan" style="padding:14px 32px;font-size:1.1rem;" onclick="document.getElementById('overlay').style.display='none'">ACEPTAR</button>
+<script>
+const baseM=[
+  {id:1,tag:"ENCARGO DE CRISTHIAN",title:"OPERACIÓN CARIÑO EXPRESS",desc:"Enviar una foto linda o un audio bonito en medio del día.",reward:150,custom:false},
+  {id:2,tag:"MISIÓN SECUNDARIA",title:"COPILOTO ESTRELLA",desc:"Poner la mejor playlist durante el viaje con Cristhian.",reward:180,custom:false},
+  {id:3,tag:"CONTACTO VIP // CRISTHIAN",title:"RESCATE DE ANTOJO",desc:"Compartir el postre o dulce favorito con Cristhian.",reward:200,custom:false}
+];
+const premios=[
+  {id:101,tag:"RELAJACIÓN",title:"MASAJE VIP SIN LÍMITE",desc:"25 minutos de masaje en espalda o pies hecho por Cristhian.",cost:250},
+  {id:102,tag:"GASTRONOMÍA",title:"ANTOJO O CENA INVITADA",desc:"Kathe elige qué comer o pedir, Cristhian invita.",cost:450},
+  {id:103,tag:"CAPRICHO",title:"VALE POR UN DULCE O CAFÉ",desc:"Cristhian te lleva tu bebida o postre favorito donde estés.",cost:200},
+  {id:104,tag:"EVENTO ESPECIAL",title:"CITA ROMÁNTICA SORPRESA",desc:"Salida o plan especial organizado 100% por Cristhian.",cost:800}
+];
+let cash=parseInt(localStorage.getItem('vc_kathe_cash'))||500;
+let missions=JSON.parse(localStorage.getItem('vc_kathe_mis'))||baseM;
+
+function checkUrl(){
+  const p=new URLSearchParams(window.location.search);
+  const t=p.get('t'),d=p.get('d'),r=parseInt(p.get('r'));
+  if(t&&d&&r){
+    const q={id:Date.now(),tag:"🔵 MISIÓN DE CRISTHIAN",title:t.toUpperCase(),desc:d,reward:r,custom:true};
+    missions.unshift(q);save();
+    window.history.replaceState({},document.title,window.location.pathname);
+    showOv("📲 NUEVA MISIÓN DE CRISTHIAN",q.title,q.desc,"RECOMPENSA: +$"+q.reward);
+  }
+}
+function save(){localStorage.setItem('vc_kathe_cash',cash);localStorage.setItem('vc_kathe_mis',JSON.stringify(missions));render();}
+function render(){
+  document.getElementById('cashDisplay').innerText="$"+cash;
+  document.getElementById('misiones').innerHTML=missions.map(m=>`<div class="card ${m.custom?'newq':''}"><div class="badge ${m.custom?'him':''}">${m.tag}</div><div class="mtitle">${m.title}</div><div class="mdesc">${m.desc}</div><div class="mfoot"><div class="rtag">+$${m.reward}</div><button class="btn" onclick="done(${m.id})">COMPLETAR</button></div></div>`).join('');
+  document.getElementById('tienda').innerHTML=premios.map(p=>`<div class="card" style="border-left-color:var(--cyan);"><div class="badge him">${p.tag}</div><div class="mtitle">${p.title}</div><div class="mdesc">${p.desc}</div><div class="mfoot"><div class="rtag" style="color:var(--yellow);">$${p.cost}</div><button class="btn cyan" ${cash<p.cost?'disabled':''} onclick="buy(${p.id})">CANJEAR</button></div></div>`).join('');
+}
+function done(id){
+  const i=missions.findIndex(m=>m.id===id);
+  if(i>-1){const m=missions[i];cash+=m.reward;if(m.custom)missions.splice(i,1);save();showOv("MISIÓN SUPERADA",m.title,"¡Excelente trabajo, Kathe! Encargo de Cristhian completado.","+$"+m.reward);}
+}
+function buy(id){
+  const p=premios.find(x=>x.id===id);
+  if(cash>=p.cost){
+    cash-=p.cost;save();
+    const txt=`🌴 *VICE LOVE APP* 🌴\n¡Hola Cristhian! Soy Kathe y acabo de canjear:\n💎 *${p.title}*\n💰 Costo: $${p.cost}`;
+    if(navigator.clipboard){navigator.clipboard.writeText(txt);}
+    showOv("PREMIO CANJEADO",p.title,"Comprobante copiado. ¡Pégalo en el WhatsApp de Cristhian para reclamarlo!","-$"+p.cost);
+  }
+}
+function sendMission(){
+  const t=document.getElementById('newTitle').value.trim(),d=document.getElementById('newDesc').value.trim(),r=document.getElementById('newReward').value.trim();
+  if(!t||!d||!r){alert("Llena los 3 campos de la misión.");return;}
+  const url=`${window.location.origin}${window.location.pathname}?t=${encodeURIComponent(t)}&d=${encodeURIComponent(d)}&r=${encodeURIComponent(r)}`;
+  const msg=`🌴 *NUEVA MISIÓN DE CRISTHIAN* 🌴\n\n🎯 *${t.toUpperCase()}*\n📋 ${d}\n💵 Recompensa: *$${r}*\n\n👇 *Kathe, toca el enlace para aceptarla:*\n${url}`;
+  const box=document.getElementById('copyBox');
+  box.style.display='block';
+  box.value=msg;
+  box.select();
+  if(navigator.clipboard){navigator.clipboard.writeText(msg);}
+  alert("✅ ¡Misión copiada! Ahora ve al WhatsApp de Kathe y dale a PEGAR.");
+}
+function showOv(tag,title,desc,rew){document.getElementById('ovTag').innerText=tag;document.getElementById('ovTitle').innerText=title;document.getElementById('ovDesc').innerText=desc;document.getElementById('ovRew').innerText=rew;document.getElementById('overlay').style.display='flex';}
+function goTab(id,bId){
+  document.querySelectorAll('.sec').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tbtn').forEach(x=>x.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById(bId).classList.add('active');
+}
+checkUrl();render();
+</script>
+</body>
+</html>
